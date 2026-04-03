@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Camarón Yankee — Reservaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a3a4a;
+            --accent: #e8a838;
+            --accent-dark: #c98c2a;
+            --bg: #f5f0e8;
+            --white: #ffffff;
+            --text: #2c2c2c;
+            --text-light: #6b6b6b;
+            --ocean: #2c8ea4;
+            --ocean-light: #e0f4f8;
+            --sand: #f5e6c8;
+            --coral: #e85d4a;
+            --success: #28a745;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            height: 55vh;
+            min-height: 350px;
+            background: linear-gradient(180deg, rgba(26,58,74,0.7) 0%, rgba(26,58,74,0.4) 50%, rgba(26,58,74,0.85) 100%),
+                        url('https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?w=1200&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 0 24px 40px;
+            color: white;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 15px;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .hero-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 12px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            max-width: 480px;
+            margin: -30px auto 0;
+            padding: 0 16px 100px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* STEP INDICATOR */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 24px;
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .step-item.active {
+            color: var(--ocean);
+        }
+
+        .step-item.done {
+            color: var(--success);
+        }
+
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            background: #e8e8e8;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+
+        .step-item.active .step-circle {
+            background: var(--ocean);
+            color: white;
+        }
+
+        .step-item.done .step-circle {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-line {
+            width: 30px;
+            height: 2px;
+            background: #e0e0e0;
+            margin: 0 8px;
+            transition: all 0.3s;
+        }
+
+        .step-line.done {
+            background: var(--success);
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        /* AREA SELECTOR */
+        .area-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .area-card {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .area-card.selected {
+            border-color: var(--accent);
+            transform: scale(1.02);
+        }
+
+        .area-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .area-card-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 12px 12px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+        }
+
+        .area-card-name {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .area-card-desc {
+            font-size: 11px;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .area-card-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .area-card.selected .area-card-check {
+            display: flex;
+        }
+
+        /* TABLE MAP */
+        .table-map {
+            position: relative;
+            background: linear-gradient(135deg, #f8f4ef 0%, #efe8dd 100%);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 280px;
+            overflow: hidden;
+        }
+
+        .table-map.playa {
+            background: linear-gradient(135deg, #e0f4f8 0%, #c8e6ef 100%);
+        }
+
+        .table-map-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .table-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 10px 6px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .table-item:hover {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .table-item.selected {
+            background: rgba(232, 168, 56, 0.15);
+        }
+
+        .table-item.occupied {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .table-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.2s;
+        }
+
+        .table-item .table-icon {
+            background: var(--white);
+            border: 2px solid #e0e0e0;
+        }
+
+        .table-item.selected .table-icon {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .table-item.occupied .table-icon {
+            background: #f0f0f0;
+            border-color: #e0e0e0;
+        }
+
+        .table-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .table-seats {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .table-item.selected .table-label {
+            color: var(--accent-dark);
+        }
+
+        /* MAP LEGEND */
+        .map-legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        .legend-dot.available { background: var(--white); border: 2px solid #e0e0e0; }
+        .legend-dot.selected-dot { background: var(--accent); }
+        .legend-dot.occupied-dot { background: #e0e0e0; }
+
+        /* DATE TIME PICKER */
+        .date-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0 12px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .date-scroll::-webkit-scrollbar { display: none; }
+
+        .date-chip {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid #e8e8e8;
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 60px;
+            background: var(--white);
+        }
+
+        .date-chip.selected {
+            border-color: var(--ocean);
+            background: var(--ocean-light);
+        }
+
+        .date-chip-day {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .date-chip-num {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .date-chip.selected .date-chip-day,
+        .date-chip.selected .date-chip-num {
+            color: var(--ocean);
+        }
+
+        .date-chip-month {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* TIME SLOTS */
+        .time-section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 16px 0 8px;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .time-chip {
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid #e8e8e8;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            background: var(--white);
+        }
+
+        .time-chip.selected {
+            border-color: var(--ocean);
+            background: var(--ocean-light);
+            color: var(--ocean);
+        }
+
+        .time-chip.unavailable {
+            opacity: 0.35;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* GUEST COUNTER */
+        .guest-counter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 16px;
+        }
+
+        .guest-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #e0e0e0;
+            background: var(--white);
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .guest-btn:active {
+            transform: scale(0.95);
+            border-color: var(--ocean);
+        }
+
+        .guest-count {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .guest-label {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+            background: var(--white);
+            color: var(--text);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--ocean);
+        }
+
+        .form-input::placeholder {
+            color: #bbb;
+        }
+
+        textarea.form-input {
+            resize: none;
+            height: 80px;
+        }
+
+        /* BUTTONS */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary.accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary.accent:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-primary.ocean {
+            background: var(--ocean);
+            color: white;
+        }
+
+        .btn-primary.ocean:hover {
+            background: #247d91;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            background: var(--white);
+            color: var(--text);
+            margin-top: 8px;
+        }
+
+        /* SUMMARY */
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .summary-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* SUCCESS */
+        .success-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--success), #20c997);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin: 0 auto 20px;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .success-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .success-msg {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .confirmation-code {
+            display: inline-block;
+            background: var(--ocean-light);
+            color: var(--ocean);
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 16px 0;
+        }
+
+        /* SECTION HIDE/SHOW */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* ANIMATIONS */
+        .fade-in {
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* RESPONSIVE TWEAKS */
+        @media (min-width: 500px) {
+            .hero h1 { font-size: 42px; }
+            .main { padding: 0 24px 100px; }
+        }
+
+        /* Wave decoration */
+        .wave-decoration {
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-badge">🦐 Mariscos • Acapulco</div>
+        <h1>Camarón Yankee</h1>
+        <p>Sabor del mar en cada bocado</p>
+        <div class="hero-location">
+            📍 Av. Costera Miguel Alemán, Acapulco, Guerrero
+        </div>
+        <svg class="wave-decoration" viewBox="0 0 1440 60" fill="none">
+            <path d="M0 30C240 60 480 0 720 30C960 60 1200 0 1440 30V60H0V30Z" fill="#f5f0e8"/>
+        </svg>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+        <!-- STEPS -->
+        <div class="steps">
+            <div class="step-item active" id="step1">
+                <div class="step-circle">1</div>
+                <span>Área</span>
+            </div>
+            <div class="step-line" id="line1"></div>
+            <div class="step-item" id="step2">
+                <div class="step-circle">2</div>
+                <span>Fecha</span>
+            </div>
+            <div class="step-line" id="line2"></div>
+            <div class="step-item" id="step3">
+                <div class="step-circle">3</div>
+                <span>Datos</span>
+            </div>
+        </div>
+
+        <!-- STEP 1: AREA + TABLE -->
+        <div class="section active" id="section-area">
+            <div class="card fade-in">
+                <div class="card-title">Elige tu zona</div>
+                <div class="card-subtitle">Selecciona dónde te gustaría sentarte</div>
+                <div class="area-options">
+                    <div class="area-card" onclick="selectArea('comedor')">
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&q=75" alt="Comedor">
+                        <div class="area-card-info">
+                            <div class="area-card-name">🍽️ Comedor</div>
+                            <div class="area-card-desc">Interior con A/C</div>
+                        </div>
+                        <div class="area-card-check">✓</div>
+                    </div>
+                    <div class="area-card" onclick="selectArea('playa')">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=75" alt="Playa">
+                        <div class="area-card-info">
+                            <div class="area-card-name">🏖️ Playa</div>
+                            <div class="area-card-desc">Vista al mar</div>
+                        </div>
+                        <div class="area-card-check">✓</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card fade-in" id="table-card" style="display:none;">
+                <div class="card-title">Selecciona tu mesa</div>
+                <div class="card-subtitle" id="table-subtitle">Mesas disponibles en comedor</div>
+                <div class="table-map" id="table-map">
+                    <div class="table-map-label" id="map-label">COMEDOR</div>
+                    <div class="tables-grid" id="tables-grid"></div>
+                    <div class="map-legend">
+                        <div class="legend-item"><div class="legend-dot available"></div>Disponible</div>
+                        <div class="legend-item"><div class="legend-dot selected-dot"></div>Tu mesa</div>
+                        <div class="legend-item"><div class="legend-dot occupied-dot"></div>Ocupada</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="guests-card" class="card fade-in" style="display:none;">
+                <div class="card-title">¿Cuántos serán?</div>
+                <div class="guest-counter">
+                    <button class="guest-btn" onclick="changeGuests(-1)">−</button>
+                    <div class="guest-count" id="guest-count">2</div>
+                    <button class="guest-btn" onclick="changeGuests(1)">+</button>
+                </div>
+                <div class="guest-label">personas</div>
+            </div>
+
+            <button class="btn-primary ocean" id="btn-next-1" style="display:none;" onclick="goToStep(2)">
+                Continuar → Fecha y Hora
+            </button>
+        </div>
+
+        <!-- STEP 2: DATE + TIME -->
+        <div class="section" id="section-datetime">
+            <div class="card fade-in">
+                <div class="card-title">¿Cuándo vienes?</div>
+                <div class="card-subtitle">Selecciona fecha y hora</div>
+                <div class="date-scroll" id="date-scroll"></div>
+                <div class="time-section-label">☀️ Comida</div>
+                <div class="time-grid" id="time-lunch"></div>
+                <div class="time-section-label">🌙 Cena</div>
+                <div class="time-grid" id="time-dinner"></div>
+            </div>
+            <button class="btn-primary ocean" id="btn-next-2" style="display:none;" onclick="goToStep(3)">
+                Continuar → Tus Datos
+            </button>
+            <button class="btn-secondary" onclick="goToStep(1)">← Cambiar mesa</button>
+        </div>
+
+        <!-- STEP 3: CONTACT + SUMMARY -->
+        <div class="section" id="section-contact">
+            <div class="card fade-in">
+                <div class="card-title">Tus datos</div>
+                <div class="card-subtitle">Para confirmar tu reservación</div>
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-input" type="text" id="input-name" placeholder="Tu nombre completo">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Teléfono</label>
+                    <input class="form-input" type="tel" id="input-phone" placeholder="10 dígitos">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email (opcional)</label>
+                    <input class="form-input" type="email" id="input-email" placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notas especiales</label>
+                    <textarea class="form-input" id="input-notes" placeholder="Cumpleaños, alergias, silla de bebé..."></textarea>
+                </div>
+            </div>
+
+            <div class="card fade-in">
+                <div class="card-title">Resumen</div>
+                <div class="summary-row">
+                    <span class="summary-label">Zona</span>
+                    <span class="summary-value" id="sum-area">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Mesa</span>
+                    <span class="summary-value" id="sum-table">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Personas</span>
+                    <span class="summary-value" id="sum-guests">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Fecha</span>
+                    <span class="summary-value" id="sum-date">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Hora</span>
+                    <span class="summary-value" id="sum-time">—</span>
+                </div>
+            </div>
+
+            <button class="btn-primary accent" id="btn-confirm" onclick="confirmReservation()">
+                🦐 Confirmar Reservación
+            </button>
+            <button class="btn-secondary" onclick="goToStep(2)">← Cambiar horario</button>
+        </div>
+
+        <!-- SUCCESS -->
+        <div class="section" id="section-success">
+            <div class="card fade-in">
+                <div class="success-screen">
+                    <div class="success-icon">✓</div>
+                    <div class="success-title">¡Reservación Confirmada!</div>
+                    <div class="success-msg">
+                        Te esperamos en <strong>Camarón Yankee</strong>.<br>
+                        Recibirás un recordatorio por WhatsApp.
+                    </div>
+                    <div class="confirmation-code" id="conf-code">CY-0000</div>
+                    <div class="success-msg" style="margin-top:8px;">
+                        Guarda este código para cualquier cambio.
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary ocean" onclick="resetAll()">
+                Hacer otra reservación
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // STATE
+        let state = {
+            area: null,
+            table: null,
+            guests: 2,
+            date: null,
+            time: null
+        };
+
+        // TABLE CONFIGS
+        const tables = {
+            comedor: [
+                { id: 'C1', label: 'Mesa 1', seats: 2, icon: '🪑', occupied: false },
+                { id: 'C2', label: 'Mesa 2', seats: 2, icon: '🪑', occupied: true },
+                { id: 'C3', label: 'Mesa 3', seats: 4, icon: '🪑', occupied: false },
+                { id: 'C4', label: 'Mesa 4', seats: 4, icon: '🪑', occupied: false },
+                { id: 'C5', label: 'Mesa 5', seats: 6, icon: '🪑', occupied: false },
+                { id: 'C6', label: 'Mesa 6', seats: 8, icon: '🪑', occupied: true },
+            ],
+            playa: [
+                { id: 'P1', label: 'Mesa 1', seats: 2, icon: '⛱️', occupied: false },
+                { id: 'P2', label: 'Mesa 2', seats: 2, icon: '⛱️', occupied: false },
+                { id: 'P3', label: 'Mesa 3', seats: 4, icon: '⛱️', occupied: true },
+                { id: 'P4', label: 'Mesa 4', seats: 4, icon: '⛱️', occupied: false },
+                { id: 'P5', label: 'Mesa 5', seats: 6, icon: '⛱️', occupied: false },
+                { id: 'P6', label: 'Mesa 6', seats: 6, icon: '⛱️', occupied: false },
+            ]
+        };
+
+        const lunchTimes = ['12:00', '12:30', '13:00', '13:30', '14:00', '14:30'];
+        const dinnerTimes = ['18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
+
+        // AREA SELECTION
+        function selectArea(area) {
+            state.area = area;
+            state.table = null;
+            document.querySelectorAll('.area-card').forEach(c => c.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            
+            document.getElementById('table-card').style.display = 'block';
+            document.getElementById('guests-card').style.display = 'block';
+            document.getElementById('table-subtitle').textContent = 
+                `Mesas disponibles en ${area === 'comedor' ? 'comedor' : 'zona playa'}`;
+            
+            const map = document.getElementById('table-map');
+            map.className = area === 'playa' ? 'table-map playa' : 'table-map';
+            document.getElementById('map-label').textContent = area === 'comedor' ? 'COMEDOR' : 'ZONA PLAYA';
+            
+            renderTables();
+            checkStep1Complete();
+        }
+
+        function renderTables() {
+            const grid = document.getElementById('tables-grid');
+            grid.innerHTML = '';
+            const areaTables = tables[state.area];
+            
+            areaTables.forEach(t => {
+                const div = document.createElement('div');
+                div.className = `table-item ${t.occupied ? 'occupied' : ''} ${state.table === t.id ? 'selected' : ''}`;
+                div.onclick = t.occupied ? null : () => selectTable(t.id);
+                div.innerHTML = `
+                    <div class="table-icon">${t.icon}</div>
+                    <div class="table-label">${t.label}</div>
+                    <div class="table-seats">${t.occupied ? 'Ocupada' : t.seats + ' personas'}</div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function selectTable(id) {
+            state.table = id;
+            renderTables();
+            checkStep1Complete();
+        }
+
+        // GUESTS
+        function changeGuests(delta) {
+            state.guests = Math.max(1, Math.min(12, state.guests + delta));
+            document.getElementById('guest-count').textContent = state.guests;
+        }
+
+        function checkStep1Complete() {
+            const btn = document.getElementById('btn-next-1');
+            btn.style.display = (state.area && state.table) ? 'flex' : 'none';
+        }
+
+        // DATE GENERATION
+        function generateDates() {
+            const scroll = document.getElementById('date-scroll');
+            scroll.innerHTML = '';
+            const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            
+            for (let i = 0; i < 14; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                const chip = document.createElement('div');
+                chip.className = 'date-chip';
+                chip.dataset.date = d.toISOString().split('T')[0];
+                chip.innerHTML = `
+                    <div class="date-chip-day">${i === 0 ? 'Hoy' : days[d.getDay()]}</div>
+                    <div class="date-chip-num">${d.getDate()}</div>
+                    <div class="date-chip-month">${months[d.getMonth()]}</div>
+                `;
+                chip.onclick = () => selectDate(chip);
+                scroll.appendChild(chip);
+            }
+        }
+
+        function selectDate(chip) {
+            document.querySelectorAll('.date-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            state.date = chip.dataset.date;
+            checkStep2Complete();
+        }
+
+        // TIME SLOTS
+        function renderTimes() {
+            const lunch = document.getElementById('time-lunch');
+            const dinner = document.getElementById('time-dinner');
+            lunch.innerHTML = '';
+            dinner.innerHTML = '';
+
+            lunchTimes.forEach(t => {
+                const chip = document.createElement('div');
+                const unavail = Math.random() < 0.15;
+                chip.className = `time-chip ${unavail ? 'unavailable' : ''}`;
+                chip.textContent = t;
+                if (!unavail) chip.onclick = () => selectTime(chip, t);
+                lunch.appendChild(chip);
+            });
+
+            dinnerTimes.forEach(t => {
+                const chip = document.createElement('div');
+                const unavail = Math.random() < 0.15;
+                chip.className = `time-chip ${unavail ? 'unavailable' : ''}`;
+                chip.textContent = t;
+                if (!unavail) chip.onclick = () => selectTime(chip, t);
+                dinner.appendChild(chip);
+            });
+        }
+
+        function selectTime(chip, time) {
+            document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
+            chip.classList.add('selected');
+            state.time = time;
+            checkStep2Complete();
+        }
+
+        function checkStep2Complete() {
+            const btn = document.getElementById('btn-next-2');
+            btn.style.display = (state.date && state.time) ? 'flex' : 'none';
+        }
+
+        // NAVIGATION
+        function goToStep(step) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            
+            // Update step indicators
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`step${i}`);
+                el.classList.remove('active', 'done');
+                if (i < step) el.classList.add('done');
+                if (i === step) el.classList.add('active');
+            }
+            for (let i = 1; i <= 2; i++) {
+                const line = document.getElementById(`line${i}`);
+                line.classList.toggle('done', i < step);
+            }
+
+            if (step === 1) {
+                document.getElementById('section-area').classList.add('active');
+            } else if (step === 2) {
+                document.getElementById('section-datetime').classList.add('active');
+                generateDates();
+                renderTimes();
+            } else if (step === 3) {
+                document.getElementById('section-contact').classList.add('active');
+                updateSummary();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateSummary() {
+            const areaNames = { comedor: '🍽️ Comedor Interior', playa: '🏖️ Zona Playa' };
+            document.getElementById('sum-area').textContent = areaNames[state.area] || '—';
+            
+            const t = tables[state.area]?.find(t => t.id === state.table);
+            document.getElementById('sum-table').textContent = t ? `${t.label} (${t.seats} personas)` : '—';
+            document.getElementById('sum-guests').textContent = state.guests;
+
+            if (state.date) {
+                const d = new Date(state.date + 'T12:00:00');
+                const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+                document.getElementById('sum-date').textContent = d.toLocaleDateString('es-MX', opts);
+            }
+            document.getElementById('sum-time').textContent = state.time || '—';
+        }
+
+        // CONFIRM
+        function confirmReservation() {
+            const name = document.getElementById('input-name').value.trim();
+            const phone = document.getElementById('input-phone').value.trim();
+
+            if (!name || !phone) {
+                alert('Por favor completa tu nombre y teléfono.');
+                return;
+            }
+
+            // Generate confirmation code
+            const code = 'CY-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            document.getElementById('conf-code').textContent = code;
+
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('section-success').classList.add('active');
+
+            // Hide steps
+            document.querySelector('.steps').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // RESET
+        function resetAll() {
+            state = { area: null, table: null, guests: 2, date: null, time: null };
+            document.getElementById('guest-count').textContent = '2';
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-phone').value = '';
+            document.getElementById('input-email').value = '';
+            document.getElementById('input-notes').value = '';
+            document.getElementById('table-card').style.display = 'none';
+            document.getElementById('guests-card').style.display = 'none';
+            document.getElementById('btn-next-1').style.display = 'none';
+            document.querySelectorAll('.area-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector('.steps').style.display = 'flex';
+            goToStep(1);
+        }
+    </script>
+</body>
+</html>
